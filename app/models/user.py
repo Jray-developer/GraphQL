@@ -1,6 +1,11 @@
-from sqlalchemy import Column, Integer, String
+from typing import Optional
+
+import strawberry
+from sqlalchemy import Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
+
 from app.database.sqlalchemy import Base
+
 
 class User(Base):
     __tablename__ = "users"
@@ -13,17 +18,8 @@ class User(Base):
     area: Mapped[str] = mapped_column(String(100), nullable=False)
 
 
-
-
-
-
-
-"""from pydantic import BaseModel
-
-class User(BaseModel):
-    id: int
-    name: str
-    email: str
-    puesto: str
-    antiguedad: str
-    area: str"""
+@strawberry.type
+class EntityEvent:
+    operation: str  # "CREATE", "UPDATE", "DELETE"
+    entity_id: int
+    data: Optional[str] = None

@@ -1,11 +1,10 @@
 import strawberry
-from sqlalchemy.orm import Session
 
 from app.database.sqlalchemy import SessionLocal
+from app.graphql.user_inputs import UserInput
+from app.graphql.user_types import UserType
 from app.models.user import User
 from app.schemas.user import UserSchema
-from app.graphql.user_types import UserType
-from app.graphql.user_inputs import UserInput
 
 
 def get_db():
@@ -29,7 +28,7 @@ class Mutation:
             email=data.email,
             puesto=data.puesto,
             antiguedad=data.antiguedad,
-            area=data.area
+            area=data.area,
         )
 
         db.add(new_user)
@@ -57,15 +56,21 @@ class Mutation:
 
         return UserType.from_pydantic(UserSchema.model_validate(user))
 
-    @strawberry.mutation
-    def delete_user(self, id: int) -> bool:
-        db = next(get_db())
 
+@strawberry.mutation
+def delete_user(self, id: int) -> bool:
+    db = next(get_db())
+    try:
         user = db.query(User).filter(User.id == id).first()
         if not user:
             return False
 
         db.delete(user)
         db.commit()
-
         return True
+    except Exception as e:
+        db.rollback()  # Revierte cambios si hay error
+        print(f"Error: {e}")
+        return False
+    finally:
+        db.close()

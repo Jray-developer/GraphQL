@@ -1,7 +1,10 @@
-import strawberry
-from strawberry.experimental.pydantic import type as pydantic_type
-from app.schemas.user import UserSchema
+from typing import Optional
 
-@pydantic_type(model=UserSchema, all_fields=True)
-class UserType:
-    pass
+import strawberry
+
+
+@strawberry.type
+class EntityEvent:
+    operation: str
+    entity_id: int
+    data: Optional[str] = None
